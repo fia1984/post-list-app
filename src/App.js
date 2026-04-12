@@ -1,5 +1,4 @@
 import PostForm from "./PostForm";
-
 function App() {
   return (
     <div>
@@ -7,5 +6,4 @@ function App() {
     </div>
   );
 }
-
 export default App;
