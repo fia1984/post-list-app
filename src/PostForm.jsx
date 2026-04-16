@@ -1,89 +1,80 @@
 import { useState } from "react";
 
-function PostForm() {
+export default function PostForm({ addPost }) {
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [successMessage, setSuccessMessage] = useState("");
-  const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-    setLoading(true);
-    setSuccessMessage("");
-    setErrorMessage("");
+    const newPost = {
+      id: Date.now(),
+      title: title,
+      body: body,
+    };
 
-    try {
-      const response = await fetch("https://jsonplaceholder.typicode.com/posts", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          title: title,
-          body: body,
-          userId: 1,
-        }),
-      });
+    addPost(newPost);
 
-      if (!response.ok) {
-        throw new Error("Failed to submit post");
-      }
-
-      await response.json();
-
-      setSuccessMessage("Post submitted successfully");
-      setTitle("");
-      setBody("");
-    } catch (error) {
-      setErrorMessage("Error submitting post");
-    } finally {
-      setLoading(false);
-    }
+    setTitle("");
+    setBody("");
   };
 
   return (
-    <div style={{ padding: "20px", fontFamily: "Arial" }}>
-      <h1>Create New Post</h1>
+    <form
+      onSubmit={handleSubmit}
+      style={{
+        border: "1px solid #ddd",
+        borderRadius: "10px",
+        padding: "15px",
+        marginBottom: "20px",
+        backgroundColor: "#ffffff",
+      }}
+    >
+      <h2>Create New Post</h2>
 
-      <form onSubmit={handleSubmit}>
-        <div style={{ marginBottom: "10px" }}>
-          <label>Title</label>
-          <br />
-          <input
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Enter post title"
-            style={{ width: "300px", padding: "8px" }}
-            required
-          />
-        </div>
+      <input
+        type="text"
+        placeholder="Enter post title"
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+        required
+        style={{
+          width: "100%",
+          padding: "10px",
+          marginBottom: "10px",
+          borderRadius: "6px",
+          border: "1px solid #ccc",
+        }}
+      />
 
-        <div style={{ marginBottom: "10px" }}>
-          <label>Body</label>
-          <br />
-          <textarea
-            value={body}
-            onChange={(e) => setBody(e.target.value)}
-            placeholder="Enter post body"
-            rows="5"
-            style={{ width: "300px", padding: "8px" }}
-            required
-          />
-        </div>
+      <textarea
+        placeholder="Enter post body"
+        value={body}
+        onChange={(e) => setBody(e.target.value)}
+        required
+        style={{
+          width: "100%",
+          minHeight: "100px",
+          padding: "10px",
+          marginBottom: "10px",
+          borderRadius: "6px",
+          border: "1px solid #ccc",
+        }}
+      />
 
-        <button type="submit" disabled={loading}>
-          Submit Post
-        </button>
-      </form>
-
-      {loading && <p>Submitting...</p>}
-      {successMessage && <p>{successMessage}</p>}
-      {errorMessage && <p>{errorMessage}</p>}
-    </div>
+      <button
+        type="submit"
+        style={{
+          padding: "10px 16px",
+          border: "none",
+          borderRadius: "6px",
+          backgroundColor: "#28a745",
+          color: "white",
+          cursor: "pointer",
+        }}
+      >
+        Submit Post
+      </button>
+    </form>
   );
 }
-
-export default PostForm;

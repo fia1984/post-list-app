@@ -1,53 +1,91 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-export default function PostComments({ postId }) {
-  const [comments, setComments] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+export default function App() {
+  const [posts, setPosts] = useState([
+    { id: 1, title: "Post 1", body: "This is post 1", comments: [] },
+    { id: 2, title: "Post 2", body: "This is post 2", comments: [] },
+    { id: 3, title: "Post 3", body: "This is post 3", comments: [] },
+  ]);
 
-  useEffect(() => {
-    fetch(`https://jsonplaceholder.typicode.com/posts/${postId}/comments`)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Failed to fetch comments");
-        }
-        return response.json();
-      })
-      .then((data) => {
-        setComments(data);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError("Error fetching comments");
-        setLoading(false);
-      });
-  }, [postId]);
+  const [commentInputs, setCommentInputs] = useState({});
 
-  if (loading) {
-    return <p>Loading comments...</p>;
-  }
+  const handleCommentChange = (postId, value) => {
+    setCommentInputs((prev) => ({
+      ...prev,
+      [postId]: value,
+    }));
+  };
 
-  if (error) {
-    return <p>{error}</p>;
-  }
+  const handleSubmitComment = (postId) => {
+    const commentText = commentInputs[postId]?.trim();
+
+    if (!commentText) return;
+
+    setPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              comments: [...post.comments, commentText],
+            }
+          : post
+      )
+    );
+
+    setCommentInputs((prev) => ({
+      ...prev,
+      [postId]: "",
+    }));
+  };
 
   return (
-    <div>
-      <h3>Comments</h3>
+    <div style={{ padding: "20px" }}>
+      <h1>Posts</h1>
 
-      {comments.map((comment) => (
+      {posts.map((post) => (
         <div
-          key={comment.id}
+          key={post.id}
           style={{
             border: "1px solid #ccc",
-            padding: "10px",
-            marginBottom: "10px",
-            borderRadius: "6px",
+            padding: "15px",
+            marginBottom: "15px",
+            borderRadius: "8px",
           }}
         >
-          <p><strong>Name:</strong> {comment.name}</p>
-          <p><strong>Email:</strong> {comment.email}</p>
-          <p><strong>Comment:</strong> {comment.body}</p>
+          <h2>{post.title}</h2>
+          <p>{post.body}</p>
+
+          <input
+            type="text"
+            placeholder="Write a comment"
+            value={commentInputs[post.id] || ""}
+            onChange={(e) => handleCommentChange(post.id, e.target.value)}
+            style={{
+              padding: "8px",
+              width: "70%",
+              marginRight: "10px",
+            }}
+          />
+
+          <button
+            onClick={() => handleSubmitComment(post.id)}
+            style={{
+              padding: "8px 12px",
+              backgroundColor: "green",
+              color: "white",
+              border: "none",
+              borderRadius: "4px",
+              cursor: "pointer",
+            }}
+          >
+            Submit
+          </button>
+
+          <ul style={{ marginTop: "10px" }}>
+            {post.comments.map((comment, index) => (
+              <li key={index}>{comment}</li>
+            ))}
+          </ul>
         </div>
       ))}
     </div>
